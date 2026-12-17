@@ -95,3 +95,30 @@ for (const width of [390, 1360])
 
     await expect(page.getByText('Welcome back')).toBeVisible()
   })
+
+test('empty or incomplete login responses keep the form usable', async ({
+  page,
+}) => {
+  const replies = [
+    { status: 200, body: '' },
+    { json: { token: 'test' } },
+    { json: { user: { email: 'test@example.com' } } },
+  ]
+  await page.route('**/api/auth/login', (route) =>
+    route.fulfill(replies.shift()),
+  )
+  await page.goto('http://localhost:5173')
+  await page.locator('[name=email]').fill('test@example.com')
+  await page.locator('[name=password]').fill('testpassword')
+  for (const message of [
+    'Invalid API response',
+    'Account details are missing',
+    'Missing sign-in token',
+  ]) {
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.getByRole('alert')).toContainText(message)
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('token')),
+    ).toBeNull()
+  }
+})
