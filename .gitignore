@@ -120,3 +120,6 @@ dist
 package-lock.json
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
+/backend/reports/
+/backend/package-lock.json
+/backend/architecture_report.md

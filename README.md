@@ -1,5 +1,7 @@
 # API Rate Limiter System (with API Key, Daily Limits & Email Notifications)
 
+The Express API, scheduled jobs and backend configuration live in `backend/`. Run the backend commands below from that directory. See [frontend setup](frontend/README.md) to run the React console.
+
 This project implements a robust **API Rate Limiting System** that restricts API usage based on user subscription plans (`basic`, `pro`, `premium`). It features **API key generation**, **daily usage tracking**, **email alerts at 90% and 100% usage**, and **CSV reporting via cron job**.
 
 ---
@@ -66,7 +68,7 @@ Use the returned JWT as `Authorization: Bearer <token>` for protected routes.
 ### 2. Regenerate API Key (Admin)
 
 `PUT /api/admin/users/:id/apikey` <br>
-Response will contain a new raw API key (shown once only).
+Response will contain a new raw API key (also available to the owner in Profile).
 
 ### 3. Rate-Limited Test API Route
 
@@ -102,10 +104,11 @@ Runs every day at 8 AM (via separate cron or manually) to: <br>
 
 ### .env Configuration
 
-Create a `.env` file:
+Create a `backend/.env` file:
 
 ```ini
 PORT=3000
+API_KEY_ENCRYPTION_KEY=<64 random hexadecimal characters>
 MONGO_URI=mongodb+srv://your-db-uri
 EMAIL_USER=youremail@gmail.com
 CLIENT_ID=your-google-oauth-client-id
@@ -134,7 +137,7 @@ JWT_EXPIRES_IN=7d
 Lightweight API rate-limiting service with per-user API keys, daily usage tracking, email alerts, and an admin dashboard.
 
 What it provides
-- API key generation (hashed, shown once)
+- API key generation (hashed for lookup and encrypted for Profile)
 - Daily request counting and plan-based limits (`basic`, `pro`, `premium`)
 - Email warnings at 90% and block at 100% (Gmail OAuth2 via Nodemailer)
 - JWT-based user authentication and role-based (admin) access
@@ -147,10 +150,11 @@ Tech stack
 - JWT (`jsonwebtoken`) and password hashing (`bcryptjs`)
 
 Quick start
-1. Create a `.env` file 
+1. Create a `backend/.env` file 
 
 ```ini
 PORT=3000
+API_KEY_ENCRYPTION_KEY=<64 random hexadecimal characters>
 MONGO_URI=mongodb+srv://<your-cluster>/<db>
 EMAIL_USER=youremail@gmail.com
 CLIENT_ID=<google-oauth-client-id>
@@ -161,13 +165,14 @@ JWT_SECRET=<long-random-secret>
 JWT_EXPIRES_IN=7d
 ```
 
-2. Install dependencies:
+2. From the repository root, install backend dependencies:
 
 ```bash
+cd backend
 npm install
 ```
 
-3. Run in development:
+3. Start the API from `backend/`:
 
 ```bash
 npm run dev
@@ -192,13 +197,30 @@ Auth and roles
 
 Email
 - The project uses Gmail OAuth2. Provide `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`, and `EMAIL_USER`.
-- See `src/utils/email.js` for transporter configuration.
+- See `backend/src/utils/email.js` for transporter configuration.
 
 Database
-- Mongoose models live in `src/models` (`User`, `Usage`, `Subscription`).
+- Mongoose models live in `backend/src/models` (`User`, `Usage`, `Subscription`).
 
 Testing admin access (Postman)
 1. Register an admin (email matching `ADMIN_EMAIL`) or promote a user in the DB.
 2. Login: `POST /api/auth/login` → copy `token`.
 3. Call: `GET /api/admin/dashboard` with header `Authorization: Bearer <token>`.
 
+
+### Profile key storage
+
+Generate API_KEY_ENCRYPTION_KEY once per environment with
+`node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+Keep it in backend/.env or your deployment secret store and back it up securely.
+All server instances need the same value. Changing it without migrating existing ciphertext prevents key recovery.
+
+Signed-in users can reveal their own key through GET /api/users/me/api-key.
+Older accounts can save their original key or confirm replacement from Profile.
+Replacement invalidates the previous key immediately.
+
+### Self-service plans
+
+Open Plans after signing in to compare daily limits and confirm an upgrade or downgrade. Changes are free and immediate. Requests already made today still count toward the new limit. The API key stays the same.
+
+POST /api/subscriptions accepts a bearer token and a JSON body such as {"plan":"pro"}. The user defaults to the signed-in account. Only admins can specify another userId. Plan updates use MongoDB transactions and require a replica set or sharded cluster.

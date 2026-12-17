@@ -1,0 +1,27 @@
+﻿.dashboard nav,
+.key-actions {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.dashboard nav button {
+  background: transparent;
+  color: var(--dark);
+}
+.dashboard nav button[aria-pressed='true'] {
+  background: var(--dark);
+  color: white;
+}
+.dashboard .profile-link {
+  margin-top: 16px;
+  background: transparent;
+  color: #146044;
+  height: auto;
+}
+.dashboard > header {
+  margin-bottom: 24px;
+}
+.dashboard > p {
+  overflow-wrap: anywhere;
+}

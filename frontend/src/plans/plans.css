@@ -1,0 +1,57 @@
+﻿.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+.plans article {
+  margin: 0;
+}
+.plans strong {
+  display: block;
+  font-size: 42px;
+  margin-top: 28px;
+  letter-spacing: -0.05em;
+}
+.plans p {
+  margin: 0 0 28px;
+}
+.plans button {
+  width: 100%;
+}
+.plans .selected {
+  background: var(--dark);
+  color: white;
+}
+.selected p {
+  color: #c1d7cd;
+}
+.selected button:disabled {
+  background: var(--lime);
+  color: var(--dark);
+  opacity: 1;
+  cursor: default;
+}
+.plan-dialog {
+  width: min(430px, 92vw);
+  border: 0;
+  border-radius: 20px;
+  color: var(--dark);
+  padding: 28px;
+}
+.plan-dialog::backdrop {
+  background: #082e28aa;
+}
+.dashboard .plan-notice {
+  background: #e6f6d8;
+  color: var(--dark);
+  padding: 14px;
+  border-radius: 10px;
+}
+@media (max-width: 440px) {
+  .dashboard nav {
+    gap: 4px;
+  }
+  .dashboard nav button {
+    padding: 10px;
+  }
+}
